@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "f546d8c2-5b42-4893-b32b-ea4af25c65ef",
+      "objective": "Perform a full health check of the current environment and repository.",
+      "steps": [
+        {
+          "description": "Checking git status.",
+          "timestamp": "2026-03-29T18:13:54.965Z"
+        }
+      ],
+      "attempts": 1,
+      "status": "failed",
+      "started_at": "2026-03-29T18:13:51.258Z",
+      "outcome": "failure",
+      "ended_at": "2026-03-29T18:14:01.418Z",
+      "failure_reason": "The `cli` tool failed to execute any commands because the 'sh' shell interpreter was not found on the system. This prevents all shell-based operations, including git commands and basic directory listings."
+    }
+  ]
+}

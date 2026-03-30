@@ -1,0 +1,38 @@
+spec_version: "0.1.0"
+name: repo-medic
+version: 1.0.0
+description: "An AI code doctor that diagnoses sick codebases — finds anti-patterns, security vulnerabilities, technical debt, and prescribes actionable fixes with severity triage."
+author: Hackathon Team
+license: MIT
+model:
+  preferred: claude-sonnet-4-5-20250929
+  fallback:
+    - gpt-4o
+    - gemini-2.5-pro
+  constraints:
+    temperature: 0.3
+    max_tokens: 8192
+skills:
+  - code-diagnosis
+  - security-scan
+  - tech-debt-audit
+  - dependency-health
+  - fix-prescriber
+tools:
+  - analyze-file
+  - scan-dependencies
+  - generate-report
+runtime:
+  max_turns: 50
+  timeout: 300
+tags:
+  - hackathon
+  - code-quality
+  - security
+  - developer-tools
+  - code-review
+  - devops
+metadata:
+  category: developer-tools
+  risk_tier: low
+  target_audience: developers

@@ -1,0 +1,60 @@
+name: analyze-file
+description: "Reads and analyzes a source code file for quality issues, anti-patterns, and potential bugs. Returns structured analysis results."
+version: 1.0.0
+input_schema:
+  type: object
+  properties:
+    file_path:
+      type: string
+      description: "Path to the source file to analyze"
+    analysis_type:
+      type: string
+      enum: [quality, security, all]
+      description: "Type of analysis to perform"
+      default: all
+    severity_threshold:
+      type: string
+      enum: [critical, high, medium, low]
+      description: "Minimum severity level to report"
+      default: low
+  required: [file_path]
+output_schema:
+  type: object
+  properties:
+    findings:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+            description: "Unique finding identifier (e.g., RM-QUAL-001)"
+          severity:
+            type: string
+            enum: [critical, high, medium, low]
+          category:
+            type: string
+          title:
+            type: string
+          line_start:
+            type: integer
+          line_end:
+            type: integer
+          description:
+            type: string
+          fix_suggestion:
+            type: string
+    summary:
+      type: object
+      properties:
+        total_lines:
+          type: integer
+        findings_count:
+          type: integer
+        health_score:
+          type: integer
+          description: "0-100 health score"
+annotations:
+  requires_confirmation: false
+  read_only: true
+  cost: low
