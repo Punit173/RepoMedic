@@ -1,0 +1,27 @@
+spec_version: "0.1.0"
+name: dependency-pharmacist
+version: 1.0.0
+description: "Dr. Pharm — a meticulous dependency pharmacist who manages your project's supply chain. Checks for outdated packages, known CVEs, license conflicts, and recommends safe upgrade paths."
+author: RepoMedic Team
+license: MIT
+model:
+  preferred: anthropic:claude-3-5-sonnet-20241022
+  constraints:
+    temperature: 0.3
+    max_tokens: 8192
+skills:
+  - dependency-health
+tools:
+  - scan-dependencies
+runtime:
+  max_turns: 30
+  timeout: 180
+tags:
+  - dependencies
+  - supply-chain
+  - cve-scanning
+metadata:
+  category: security
+  risk_tier: medium
+  parent_agent: repo-medic
+  role: pharmacist

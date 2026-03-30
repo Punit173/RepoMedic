@@ -1,0 +1,159 @@
+# Full Diagnosis Pipeline
+# A deterministic, multi-step workflow that chains all RepoMedic skills
+# in a specific order with data flow between stages.
+
+name: full-diagnosis
+description: "Complete codebase health examination — runs all diagnostic skills in optimal order with specialist handoffs"
+version: "1.0.0"
+
+triggers:
+  - manual
+  - pull_request
+  - scheduled  # Weekly health checks
+
+config:
+  timeout: 300
+  max_retries: 1
+  severity_threshold: low  # Report everything
+
+steps:
+  # ── Phase 1: Initial Assessment ──────────────────────
+  patient-intake:
+    description: "Gather project metadata and establish baseline"
+    skill: code-diagnosis
+    inputs:
+      path: ${{ trigger.target_dir }}
+      analysis_type: all
+      severity_threshold: low
+    outputs:
+      - findings
+      - health_score
+      - top_hotspots
+      - files_analyzed
+      - lines_of_code
+
+  # ── Phase 2: Specialist Examinations (parallel) ──────
+  security-sweep:
+    description: "Deep security vulnerability scan"
+    agent: security-specialist
+    depends_on: [patient-intake]
+    inputs:
+      hotspots: ${{ steps.patient-intake.outputs.top_hotspots }}
+      path: ${{ trigger.target_dir }}
+    outputs:
+      - vulnerabilities
+      - critical_count
+      - security_score
+      - owasp_coverage
+
+  dependency-check:
+    description: "Dependency health and supply chain analysis"
+    agent: dependency-pharmacist
+    # Runs in PARALLEL with security-sweep (no dependency between them)
+    depends_on: [patient-intake]
+    inputs:
+      path: ${{ trigger.target_dir }}
+    outputs:
+      - outdated_packages
+      - cve_findings
+      - license_issues
+      - dependency_score
+
+  debt-assessment:
+    description: "Technical debt quantification"
+    skill: tech-debt-audit
+    depends_on: [patient-intake]
+    inputs:
+      findings: ${{ steps.patient-intake.outputs.findings }}
+      path: ${{ trigger.target_dir }}
+    outputs:
+      - debt_items
+      - debt_score
+      - debt_grade
+      - paydown_estimate
+
+  # ── Phase 3: Forensic Analysis ───────────────────────
+  git-forensics:
+    description: "Trace issue origins through git history"
+    skill: git-autopsy
+    depends_on: [security-sweep, debt-assessment]
+    inputs:
+      security_findings: ${{ steps.security-sweep.outputs.vulnerabilities }}
+      quality_findings: ${{ steps.patient-intake.outputs.findings }}
+      path: ${{ trigger.target_dir }}
+    outputs:
+      - timeline
+      - health_trend
+      - churn_hotspots
+      - oldest_issue
+
+  # ── Phase 4: Treatment Planning ──────────────────────
+  prescribe-fixes:
+    description: "Generate fixes for critical and high severity issues"
+    agent: refactor-surgeon
+    depends_on: [security-sweep, dependency-check, debt-assessment, git-forensics]
+    conditions:
+      - ${{ steps.security-sweep.outputs.critical_count > 0 || steps.patient-intake.outputs.health_score < 70 }}
+    inputs:
+      all_findings: |
+        ${{ steps.security-sweep.outputs.vulnerabilities }}
+        ${{ steps.debt-assessment.outputs.debt_items }}
+        ${{ steps.dependency-check.outputs.cve_findings }}
+      history_context: ${{ steps.git-forensics.outputs.timeline }}
+      priority: critical-first
+    outputs:
+      - fix_plans
+      - total_effort
+      - pr_description
+
+  # ── Phase 5: Fix Validation ──────────────────────────
+  validate-fixes:
+    description: "Security specialist reviews proposed fixes"
+    agent: security-specialist
+    depends_on: [prescribe-fixes]
+    inputs:
+      proposed_fixes: ${{ steps.prescribe-fixes.outputs.fix_plans }}
+      original_vulnerabilities: ${{ steps.security-sweep.outputs.vulnerabilities }}
+    outputs:
+      - validated_fixes
+      - regression_risks
+      - approval_status
+
+  # ── Phase 6: Final Report ────────────────────────────
+  compile-report:
+    description: "Compile comprehensive diagnosis report"
+    skill: code-diagnosis
+    depends_on: [validate-fixes, git-forensics]
+    inputs:
+      all_findings: |
+        ${{ steps.patient-intake.outputs.findings }}
+        ${{ steps.security-sweep.outputs.vulnerabilities }}
+        ${{ steps.dependency-check.outputs.outdated_packages }}
+        ${{ steps.debt-assessment.outputs.debt_items }}
+      fixes: ${{ steps.validate-fixes.outputs.validated_fixes }}
+      history: ${{ steps.git-forensics.outputs.health_trend }}
+      format: full-diagnosis-report
+
+# ── Error Handling ───────────────────────────────────────
+error_handling:
+  on_step_failure:
+    action: continue  # Don't stop if one specialist fails
+    fallback: skip-step
+  
+  on_critical_finding:
+    action: alert
+    message: "🚨 CRITICAL vulnerability found — immediate attention required"
+  
+  on_pipeline_failure:
+    skill: code-diagnosis
+    inputs:
+      mode: emergency-triage-only
+      message: "Full pipeline failed. Running emergency triage..."
+
+# ── Notifications ────────────────────────────────────────
+notifications:
+  on_complete:
+    message: "🩺 Diagnosis complete. Health Score: ${{ steps.patient-intake.outputs.health_score }}/100"
+  on_critical:
+    message: "🚨 ${{ steps.security-sweep.outputs.critical_count }} CRITICAL issues found!"
+    urgency: immediate

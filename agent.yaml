@@ -5,10 +5,10 @@ description: "An AI code doctor that diagnoses sick codebases — finds anti-pat
 author: Hackathon Team
 license: MIT
 model:
-  preferred: claude-sonnet-4-5-20250929
+  preferred: anthropic:claude-3-5-sonnet-20241022
   fallback:
-    - gpt-4o
-    - gemini-2.5-pro
+    - openai:gpt-4o
+    - google:gemini-2.5-pro
   constraints:
     temperature: 0.3
     max_tokens: 8192
@@ -18,6 +18,7 @@ skills:
   - tech-debt-audit
   - dependency-health
   - fix-prescriber
+  - git-autopsy
 tools:
   - analyze-file
   - scan-dependencies
@@ -25,6 +26,31 @@ tools:
 runtime:
   max_turns: 50
   timeout: 300
+compliance:
+  risk_tier: low
+  segregation_of_duties:
+    roles:
+      - id: diagnostician
+        description: "Scans code, identifies issues, assigns severity"
+        permissions: [read, analyze, report]
+      - id: surgeon
+        description: "Generates code fixes and refactoring proposals"
+        permissions: [read, analyze, write, refactor]
+      - id: security-reviewer
+        description: "Validates fixes for security regressions"
+        permissions: [read, analyze, audit, approve]
+      - id: pharmacist
+        description: "Evaluates dependency health and supply chain"
+        permissions: [read, analyze, recommend]
+    conflicts:
+      - [diagnostician, surgeon]
+      - [surgeon, security-reviewer]
+    assignments:
+      repo-medic: [diagnostician]
+      security-specialist: [security-reviewer]
+      refactor-surgeon: [surgeon]
+      dependency-pharmacist: [pharmacist]
+    enforcement: strict
 tags:
   - hackathon
   - code-quality
@@ -32,6 +58,8 @@ tags:
   - developer-tools
   - code-review
   - devops
+  - medical-metaphor
+  - multi-agent
 metadata:
   category: developer-tools
   risk_tier: low

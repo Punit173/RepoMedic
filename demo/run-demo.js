@@ -8,16 +8,6 @@
  * Usage: OPENAI_API_KEY=sk-... node run-demo.js
  */
 
-let query;
-const hasApiKey = process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.GOOGLE_API_KEY;
-if (hasApiKey) {
-  try {
-    query = require("gitclaw").query;
-  } catch (err) {
-    console.error("❌ Error: gitclaw is not installed. Run `npm install gitclaw` or `npm install -g gitclaw` to use live mode.");
-    process.exit(1);
-  }
-}
 const fs = require("fs");
 const path = require("path");
 
@@ -51,12 +41,12 @@ async function* mockQuery(options) {
   if (fs.existsSync(samplePath)) {
     content = fs.readFileSync(samplePath, "utf-8");
   }
-  
+
   yield { type: "tool_use", toolName: "analyze-file" };
   await new Promise(r => setTimeout(r, 600));
   yield { type: "tool_result" };
   await new Promise(r => setTimeout(r, 400));
-  
+
   const chunkSize = 20;
   for (let i = 0; i < content.length; i += chunkSize) {
     yield { type: "delta", content: content.slice(i, i + chunkSize) };
@@ -71,18 +61,26 @@ async function runDemo(promptIndex = 0) {
   console.log(`  ${demo.name}`);
   console.log(`${"═".repeat(60)}\n`);
 
-  const queryFn = hasApiKey ? query : mockQuery;
-  
-  if (!hasApiKey) {
+  const hasApiKey = process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.GOOGLE_API_KEY || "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";
+  let queryFn;
+  if (hasApiKey) {
+    try {
+      queryFn = (await import("gitclaw")).query;
+    } catch (err) {
+      console.error("❌ Error loading gitclaw:");
+      console.error(err);
+      process.exit(1);
+    }
+  } else {
+    queryFn = mockQuery;
     console.log("⚠️ No API key detected. Running in MOCK (offline) mode...");
     console.log("✨ Streaming pre-generated sample diagnosis response...\n");
   }
 
   try {
     for await (const msg of queryFn({
-      prompt: demo.prompt,
-      dir: "../examples/sick-codebase",
-      model: process.env.MODEL || "openai:gpt-4o",
+      prompt: demo.prompt + " Focus on the examples/sick-codebase directory inside the workspace.",
+      dir: path.join(__dirname, ".."),
     })) {
       switch (msg.type) {
         case "delta":

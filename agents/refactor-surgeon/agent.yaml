@@ -1,0 +1,28 @@
+spec_version: "0.1.0"
+name: refactor-surgeon
+version: 1.0.0
+description: "Dr. Scalpel — a precision code surgeon who transforms diagnoses into clean, tested, production-ready fixes. Methodical, careful, and always explains what she's cutting and why."
+author: RepoMedic Team
+license: MIT
+model:
+  preferred: anthropic:claude-3-5-sonnet-20241022
+  constraints:
+    temperature: 0.3
+    max_tokens: 8192
+skills:
+  - fix-prescriber
+tools:
+  - analyze-file
+  - generate-report
+runtime:
+  max_turns: 30
+  timeout: 180
+tags:
+  - refactoring
+  - code-fixes
+  - surgery
+metadata:
+  category: code-quality
+  risk_tier: medium
+  parent_agent: repo-medic
+  role: surgeon

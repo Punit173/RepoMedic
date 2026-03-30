@@ -23,3 +23,7 @@ npm-debug.log*
 
 # Generated reports (keep examples)
 !examples/**
+
+knowledge/
+demo/
+examples/
